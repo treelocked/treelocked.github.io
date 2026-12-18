@@ -75,15 +75,15 @@ h2{font:700 clamp(1.9rem,4vw,2.7rem)/1.1 var(--head);margin-bottom:12px;letter-s
 .mhead span{font-size:.85rem;color:var(--dim)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .vw h5{font:600 .95rem var(--body);color:var(--silk);margin-bottom:6px}
-.multi .stage{height:min(48vh,360px)}
+.multi .stage{height:min(58vh,460px)}
 .multi .bar button{padding:5px 8px;font-size:.82rem}
-.stage{position:relative;height:min(55vh,440px);overflow:hidden;border:1px solid var(--line);border-radius:6px;background:radial-gradient(circle at 50% 40%,#17392f,#0b1e19 75%)}
+.stage{position:relative;display:flex;flex-direction:column;height:min(62vh,500px);overflow:hidden;border:1px solid var(--line);border-radius:6px;background:radial-gradient(circle at 50% 40%,#17392f,#0b1e19 75%)}
 .stage:fullscreen{height:100vh;border-radius:0}
-model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+model-viewer{width:100%;flex:1 1 auto;min-height:0;background:transparent;--poster-color:transparent}
 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--dim);background:rgba(11,30,25,.92)}
 .msg[hidden]{display:none}
 .msg code{color:var(--gold)}
-.bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(11,30,25,.88);border:1px solid var(--line);border-radius:8px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.bar{flex:none;margin:6px auto 10px;display:flex;gap:6px;padding:6px;background:rgba(11,30,25,.88);border:1px solid var(--line);border-radius:8px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 .bar button{all:unset;cursor:pointer;padding:6px 12px;border-radius:5px;font-size:.88rem;color:var(--dim)}
 .bar button:hover{color:var(--silk);background:var(--line)}
 .bar button[aria-pressed=true]{background:var(--trace);color:#06140f}
@@ -282,14 +282,17 @@ function initModel(box,p){
  box.innerHTML=`<div class="mhead"><h4>${multi?'3D models of these boards':'3D model of this board'}</h4><span>Drag to rotate, scroll or pinch to zoom, right-drag to pan.</span></div><div class="mgrid"></div>`;
  p.v.forEach(m=>{
   const vw=document.createElement('div');vw.className='vw';
-  vw.innerHTML=`<h5>${m.n}</h5><div class="stage"><model-viewer alt="Interactive 3D model: ${m.n}" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" shadow-intensity="1.2" shadow-softness="1" exposure="1.1" environment-image="neutral" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" camera-orbit="30deg 55deg auto" interaction-prompt="auto"></model-viewer><div class="msg" hidden></div><div class="bar"><button data-v="30deg 55deg auto">Angled</button><button data-v="0deg 0deg auto">Top</button><button data-v="0deg 180deg auto">Bottom</button><button data-v="90deg 90deg auto">Side</button><button class="spin" aria-pressed="true">Spin</button><button class="fs">Fullscreen</button></div></div>`;
+  vw.innerHTML=`<h5>${m.n}</h5><div class="stage"><model-viewer alt="Interactive 3D model: ${m.n}" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" shadow-intensity="1.2" shadow-softness="1" exposure="1.1" environment-image="neutral" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" camera-orbit="30deg 55deg auto" interaction-prompt="auto" loading="eager" reveal="manual"></model-viewer><div class="msg" hidden></div><div class="bar"><button data-v="30deg 55deg auto">Angled</button><button data-v="0deg 0deg auto">Top</button><button data-v="0deg 180deg auto">Bottom</button><button data-v="90deg 90deg auto">Side</button><button class="spin" aria-pressed="true">Spin</button><button class="fs">Fullscreen</button></div></div>`;
   box.querySelector('.mgrid').append(vw);
   const q=s=>vw.querySelector(s),mv=q('model-viewer'),msg=q('.msg'),spin=q('.spin'),st=q('.stage'),fs=q('.fs');
   (m.h||[]).forEach((h,k)=>{const e=document.createElement('button');e.className='hs';e.slot='hotspot-'+k;
    e.dataset.position=h.p;e.dataset.normal=h.n;e.dataset.t=h.t;e.setAttribute('aria-label',h.t);mv.append(e)});
-  mv.addEventListener('load',()=>{msg.hidden=true});
+  mv.addEventListener('load',()=>{msg.hidden=true;
+   /* CAD exports are often Z-up, so a flat board stands on its edge in a Y-up viewer. Lay it flat unless an orientation (o) is set by hand. */
+   if(!m.o){const d=mv.getDimensions();if(d.y>d.z)mv.orientation='0deg -90deg 0deg'}
+   mv.dismissPoster()});
   mv.addEventListener('error',()=>{msg.hidden=false;
-   msg.innerHTML=`<div>Couldn't load <code>${mv.getAttribute('src')}</code>.<br>Check the file is in the <code>models</code> folder, and that the site is opened through a web server rather than by double-clicking index.html.</div>`});
+   msg.innerHTML=`<div>Couldn't load <code>${m.f}</code>.<br>Check the file is in the <code>models</code> folder, and that the site is opened through a web server rather than by double-clicking index.html.</div>`});
   vw.querySelectorAll('.bar [data-v]').forEach(b=>b.onclick=()=>{mv.autoRotate=false;spin.setAttribute('aria-pressed','false');mv.cameraOrbit=b.dataset.v});
   spin.onclick=()=>{const on=!mv.autoRotate;mv.autoRotate=on;spin.setAttribute('aria-pressed',on)};
   if(!st.requestFullscreen)fs.hidden=true;
@@ -300,7 +303,7 @@ function initModel(box,p){
    dv.textContent='Shift+click the board to get hotspot coordinates';st.append(dv);
    mv.addEventListener('click',e=>{if(!e.shiftKey)return;const r=mv.positionAndNormalFromPoint(e.clientX,e.clientY);
     if(r)dv.textContent=`p:"${r.position}", n:"${r.normal}"`})}
-  mv.orientation=m.o||'0deg 0deg 0deg';mv.src=m.f});
+  if(m.o)mv.orientation=m.o;mv.src=m.f});
 }
 
 /* PCB background */
