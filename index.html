@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilok Bhavsar | Electronics & Embedded Engineer</title>
+<meta name="description" content="Portfolio of Trilok Bhavsar: PCB design, embedded firmware, CAN architectures and TinyML on ESP32.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mask:#0b1e19; --mask2:#102a23; --line:#1e4a3d; --trace:#3fa58a;
+  --gold:#e3b84f; --silk:#edf2e8; --dim:#9db3a8;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--mask);color:var(--silk);font:400 1.05rem/1.65 var(--body)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+canvas#pcb{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,30,25,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+nav b{font:700 1.1rem var(--head)}
+nav ul{display:flex;gap:22px;list-style:none;padding:0}
+nav a{text-decoration:none;color:var(--dim);font-size:.95rem}
+nav a:hover{color:var(--gold)}
+.hero{min-height:88vh;display:flex;align-items:center;padding:60px 0}
+h1{font:800 clamp(3rem,10vw,7.2rem)/.95 var(--head);letter-spacing:-.03em}
+.hero p{max-width:34em;margin:26px 0 30px;font-size:1.25rem;color:var(--dim)}
+.hero p em{color:var(--silk);font-style:normal}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:4px;border:1.5px solid var(--gold);text-decoration:none;font-weight:600;transition:.2s}
+.btn.solid{background:var(--gold);color:#1a1405}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(227,184,79,.25)}
+.hint{margin-top:34px;font-size:.9rem;color:var(--trace)}
+section{padding:80px 0}
+h2{font:700 clamp(1.9rem,4vw,2.7rem)/1.1 var(--head);margin-bottom:12px;letter-spacing:-.02em}
+.sub{color:var(--dim);margin-bottom:34px;max-width:38em}
+.panel{background:rgba(16,42,35,.88);border:1px solid var(--line);border-radius:6px}
+/* filters */
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.chip{background:none;border:1px solid var(--line);color:var(--dim);padding:7px 16px;border-radius:99px;font:500 .92rem var(--body);cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--trace);color:var(--silk)}
+.chip[aria-pressed=true]{background:var(--trace);border-color:var(--trace);color:#06140f}
+/* projects */
+.proj{margin-bottom:14px;transition:opacity .3s,transform .3s}
+.proj.off{display:none}
+.proj button.head{all:unset;box-sizing:border-box;width:100%;padding:22px 26px;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.proj button.head:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.proj h3{font:700 1.4rem/1.2 var(--head)}
+.proj .kind{color:var(--gold);font-size:.9rem;font-weight:600}
+.proj .stack{color:var(--dim);font-size:.92rem;margin-top:6px}
+.plus{flex:none;width:30px;height:30px;border:1.5px solid var(--trace);border-radius:50%;position:relative;transition:transform .3s}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--trace);transform:translate(-50%,-50%)}
+.plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.proj[data-open=true] .plus{transform:rotate(45deg)}
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.proj[data-open=true] .body{grid-template-rows:1fr}
+.body>div{overflow:hidden}
+.body ul{padding:0 26px 24px 46px;color:#d3e0d8}
+.body li{margin-top:8px}
+.metrics{display:flex;gap:10px;flex-wrap:wrap;padding:0 26px 22px}
+.metrics span{background:var(--mask);border:1px solid var(--line);border-radius:4px;padding:5px 11px;font-size:.88rem;color:var(--gold)}
+.more{margin-top:14px;padding:16px 26px;border:1px dashed var(--trace);border-radius:6px;background:rgba(13,35,29,.92);color:var(--silk);font:600 1.05rem var(--head)}
+/* 3D model box inside a project */
+.model{margin:0 26px 26px;padding:16px;border:1px solid var(--trace);border-radius:6px;background:rgba(11,30,25,.7)}
+.mhead{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+.mhead h4{font:700 1.05rem var(--head);color:var(--gold)}
+.mhead span{font-size:.85rem;color:var(--dim)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.vw h5{font:600 .95rem var(--body);color:var(--silk);margin-bottom:6px}
+.multi .stage{height:min(48vh,360px)}
+.multi .bar button{padding:5px 8px;font-size:.82rem}
+.stage{position:relative;height:min(55vh,440px);overflow:hidden;border:1px solid var(--line);border-radius:6px;background:radial-gradient(circle at 50% 40%,#17392f,#0b1e19 75%)}
+.stage:fullscreen{height:100vh;border-radius:0}
+model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--dim);background:rgba(11,30,25,.92)}
+.msg[hidden]{display:none}
+.msg code{color:var(--gold)}
+.bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(11,30,25,.88);border:1px solid var(--line);border-radius:8px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+.bar button{all:unset;cursor:pointer;padding:6px 12px;border-radius:5px;font-size:.88rem;color:var(--dim)}
+.bar button:hover{color:var(--silk);background:var(--line)}
+.bar button[aria-pressed=true]{background:var(--trace);color:#06140f}
+.bar button:focus-visible{outline:2px solid var(--gold)}
+.hs{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);background:rgba(11,30,25,.85);cursor:pointer;font-size:0;position:relative}
+.hs::after{content:attr(data-t);position:absolute;left:28px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--mask);border:1px solid var(--gold);padding:3px 9px;border-radius:4px;font-size:.82rem;color:var(--silk);opacity:0;pointer-events:none;transition:.2s}
+.hs:hover::after,.hs:focus-visible::after{opacity:1}
+@media(max-width:640px){.model{margin:0 14px 20px;padding:12px}}
+/* awards and certifications */
+.awards,.certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}
+.award,.cert{position:relative;display:flex;gap:20px;align-items:center;padding:24px}
+.award h3,.cert h3{font:700 1.1rem/1.25 var(--head);margin-bottom:4px}
+.award p,.cert p{color:var(--dim);font-size:.93rem;line-height:1.5}
+.medal{flex:none;width:78px;height:78px;margin:6px;border-radius:50%;display:grid;place-items:center;background:var(--mask);color:var(--c);font:800 1.45rem var(--head);box-shadow:0 0 0 4px var(--mask),0 0 0 6px var(--c),inset 0 0 0 1px var(--line)}
+.cert{padding-top:34px}
+.cert h3{padding-right:54px}
+.cert .yr{position:absolute;top:0;right:22px;padding:3px 11px;border-radius:0 0 5px 5px;background:var(--gold);color:#1a1405;font:700 .85rem var(--head)}
+.sh{font:700 1.15rem var(--head);color:var(--gold);margin:34px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:8px;padding:20px 22px;border-left:3px solid var(--gold);color:var(--silk);text-decoration:none}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+.tile .org{color:var(--gold);font-size:.88rem;font-weight:600}
+.tile b{font:700 1.08rem/1.3 var(--head)}
+.tile small{margin-top:auto;padding-top:6px;color:var(--dim);font-size:.88rem}
+.tile.live{border-left-color:var(--trace)}
+a.tile{transition:background .2s,border-color .2s}
+a.tile:hover{background:#15382f;border-color:var(--trace);border-left-color:var(--gold)}
+a.tile:hover small{color:var(--gold)}
+.now{padding:2px 9px;border-radius:3px;background:var(--trace);color:#06140f;font-size:.78rem;font-weight:600;font-style:normal}
+@media(max-width:640px){.award,.cert{gap:14px;padding:18px}.medal{width:64px;height:64px;font-size:1.2rem}}
+/* experience: a real sequence, drawn as a trace */
+.tlbox{padding:30px 30px 0 30px;background:rgba(13,35,29,.95)}
+.tl{position:relative;padding-left:38px}
+.tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--trace),var(--line))}
+.job{position:relative;margin-bottom:34px}
+.job::before{content:"";position:absolute;left:-37px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--mask);border:3px solid var(--gold)}
+.job h3{font:700 1.3rem var(--head)}
+.job .when{color:var(--trace);font-size:.92rem;font-weight:600}
+.job ul{margin-top:10px;padding-left:20px;color:#d3e0d8}
+.job li{margin-top:6px}
+/* skills & awards */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{padding:24px}
+.card h3{font:700 1.15rem var(--head);margin-bottom:10px;color:var(--gold)}
+.card p,.card li{color:#d3e0d8;font-size:.98rem}
+.card ul{padding-left:18px}
+.tag{display:inline-block;margin:3px 4px 3px 0;padding:3px 10px;border:1px solid var(--line);border-radius:4px;font-size:.88rem;color:var(--silk);transition:.2s}
+.tag:hover{border-color:var(--gold);color:var(--gold)}
+/* contact */
+.contact h2{font-size:clamp(2.2rem,6vw,4rem)}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+footer{padding:36px 0 50px;color:var(--dim);font-size:.9rem;border-top:1px solid var(--line);background:var(--mask)}
+@media(max-width:640px){nav ul{gap:14px}nav a{font-size:.85rem}.hero{min-height:80vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+<canvas id="pcb" aria-hidden="true"></canvas>
+
+<nav><div class="wrap"><b>TB</b>
+<ul><li><a href="#work">Projects</a></li><li><a href="#path">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1>Trilok<br>Bhavsar</h1>
+  <p>Hi, I'm Trilok, an electronics engineering student at Nirma University. I design <em>circuit boards</em> and write the <em>firmware</em> that runs on them. I've built everything from CAN networks for student race vehicles to a machine-learning model running on an ESP32, and this is where I keep it all.</p>
+  <div class="btns"><a class="btn solid" href="#work">See my projects</a><a class="btn" href="#contact">Get in touch</a></div>
+</div></header>
+
+<main>
+<section id="work"><div class="wrap">
+  <h2>Projects</h2>
+  <p class="sub">Filter by area, then open a project to see what I built and how it performed. Projects with a board I designed have a 3D model you can spin around inside.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter projects"></div>
+  <div id="projects"></div>
+  <p class="more">Multiple more small PCBs</p>
+</div></section>
+
+<section id="path"><div class="wrap">
+  <h2>Experience</h2>
+  <p class="sub">Internships and team work, newest first.</p>
+  <div class="tlbox panel"><div class="tl">
+    <div class="job"><h3>Electronics Design Intern, Matter Motor Works</h3><div class="when">May 2026 – Jun 2026</div>
+      <ul><li>Ran hardware validation and test protocols for an EV battery management system, including battery-protection firmware debugging and bootloader reflashing.</li>
+      <li>Took part in unit and integration tests for insulation-monitoring sensors and SOC mapping; supported board layout and component selection in EasyEDA.</li></ul></div>
+    <div class="job"><h3>Electronics Engineer Intern, Beast Designs</h3><div class="when">Apr 2025 – Jun 2025</div>
+      <ul><li>Built hardware and ESP32 BLE/WiFi firmware for a smart door lock with sensor interfacing and monitoring.</li>
+      <li>Did schematic capture, layout and power design for a low-power IoT module. Placed 3rd at Innovest 2.0.</li></ul></div>
+    <div class="job"><h3>Lead Electronics Engineer, Team Stallions</h3><div class="when">Aug 2023 – Mar 2026</div>
+      <ul><li>Wrote Embedded C firmware for vehicle low-voltage systems: sensor acquisition, fault-flag logic and CAN messaging.</li>
+      <li>Replaced point-to-point wiring with a CAN-based architecture, cutting the front-to-rear harness by 80%.</li>
+      <li>Led E-BAJA 2025/26 system, board and power design: dual-PCB LV hardware from schematic spec to production.</li>
+      <li>Designed the BSPD safety device for Formula Bharat 2024.</li></ul></div>
+  </div></div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+  <h2>Skills and recognition</h2>
+  <p class="sub">Hover a tag. Select a project filter above to see where each one was used.</p>
+  <div class="grid2">
+    <div class="card panel"><h3>PCB and hardware</h3>
+      <span class="tag">System/board design</span><span class="tag">Circuit layout</span><span class="tag">Hardware validation</span><span class="tag">Signal integrity</span><span class="tag">Power design</span>
+      <span class="tag">Altium Designer</span><span class="tag">KiCAD</span><span class="tag">EasyEDA</span><span class="tag">Proteus</span><span class="tag">LTSpice</span><span class="tag">Cadence Virtuoso</span></div>
+    <div class="card panel"><h3>Firmware and languages</h3>
+      <span class="tag">C</span><span class="tag">C++</span><span class="tag">Embedded C</span><span class="tag">Python</span><span class="tag">Verilog HDL</span><span class="tag">scikit-learn (TinyML)</span><span class="tag">SUMO</span></div>
+    <div class="card panel"><h3>Chips and protocols</h3>
+      <span class="tag">ESP32</span><span class="tag">STM32F407</span><span class="tag">CAN</span><span class="tag">UART</span><span class="tag">SPI</span><span class="tag">I2C</span><span class="tag">USB</span><span class="tag">WiFi</span><span class="tag">BLE</span><span class="tag">MQTT</span></div>
+  </div>
+</div></section>
+
+<section id="awards"><div class="wrap">
+  <h2>Awards and certifications</h2>
+  <p class="sub">Competitions I placed in, programs I completed and the teams I led.</p>
+  <div class="awards">
+    <div class="award panel" style="--c:#cfd9d4"><div class="medal">2nd</div><div><h3>Inter-University PCB Design Competition</h3><p>Second place</p></div></div>
+    <div class="award panel" style="--c:#d58f58"><div class="medal">3rd</div><div><h3>Innovest 2.0</h3><p>Third place, for a low-power IoT module from my Beast Designs internship</p></div></div>
+    <div class="award panel" style="--c:#3fa58a"><div class="medal">Semi</div><div><h3>i.mobilothon 5.0</h3><p>Semifinalist, as team leader</p></div></div>
+  </div>
+  <div class="certs">
+    <div class="cert panel"><span class="yr">2026</span>
+      <div class="medal score" style="--c:#e3b84f">98%</div>
+      <div><h3>ISWDP Level 1</h3><p>90.82 percentile. Run by IISc, Samsung SSIR and Synopsys SARA.</p></div></div>
+    <div class="cert panel"><span class="yr">2025</span>
+      <div class="medal score" style="--c:#e3b84f;font-size:1.05rem">IISc</div>
+      <div><h3>CeNSE Summer School</h3><p>Semiconductor Fabrication and Industry Program at IISc Bangalore.</p></div></div>
+  </div>
+  <h3 class="sh">Courses</h3>
+  <div class="tiles">
+    <a class="tile panel live" href="https://www.coursera.org/learn/packt-stm32-bare-metal-foundations-essential-drivers-and-interfaces-ils4e" target="_blank" rel="noopener"><span class="top"><span class="org">Coursera</span><em class="now">In progress</em></span><b>STM32 Bare-Metal Foundations: Essential Drivers &amp; Interfaces</b><small>View course</small></a>
+    <a class="tile panel" href="https://www.coursera.org/learn/arm-cortex-m-processors-overview-course1" target="_blank" rel="noopener"><span class="top"><span class="org">Coursera</span></span><b>Arm Cortex-M Processors Overview</b><small>View course</small></a>
+    <a class="tile panel" href="https://nptel.ac.in/courses/106105159" target="_blank" rel="noopener"><span class="top"><span class="org">NPTEL</span></span><b>Embedded Systems Design</b><small>View course</small></a>
+    <a class="tile panel" href="https://nptel.ac.in/courses/117105135" target="_blank" rel="noopener"><span class="top"><span class="org">NPTEL</span></span><b>Digital Image Processing</b><small>View course</small></a>
+  </div>
+  <h3 class="sh">Teams I led</h3>
+  <div class="tiles">
+    <div class="tile panel"><b>Smart India Hackathon</b><small>Led the engineering team</small></div>
+    <div class="tile panel"><b>GUJCOST RoboFest 5.0</b><small>Led the engineering team</small></div>
+    <div class="tile panel"><b>i.mobilothon 5.0</b><small>Led the engineering team</small></div>
+  </div>
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap">
+  <h2>Let's build something.</h2>
+  <p class="sub">B.Tech in Electronics and Communication, Institute of Technology, Nirma University (CPI 8.21/10, 2023–2027). Currently interning at Piersight Space as an Embedded Hardware Intern.</p>
+  <div class="links">
+    <a class="btn solid" href="mailto:trilokjbhavsar01@gmail.com">trilokjbhavsar01@gmail.com</a>
+    <a class="btn" href="https://www.linkedin.com/in/trilokbhavsar" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Trilok Bhavsar. Built by hand with HTML, CSS and a bit of canvas.</div></footer>
+
+<script>
+const P=[
+ {t:"Lightweight V2V Misbehaviour Detection on ESP32",k:"Research project",s:"Python, SUMO, scikit-learn, Random Forest, micromlgen, Embedded C/C++, IEEE paper (LaTeX)",
+  g:["ml","fw"],m:["73.5% detection rate","3.6% false positives","80.2% on-device accuracy","155.8 µs inference","24% flash, 6% SRAM"],
+  b:["Simulated vehicle-to-vehicle traffic in SUMO with five low-magnitude BSM attacks.","Trained a Random Forest on 25 engineered features.","Deployed it on an ESP32 with micromlgen and wrote the results up as an IEEE-format paper."]},
+ {t:"6-Channel Smart Energy Monitoring System",k:"Self project",s:"ESP32-S, ATM90E32AS, Embedded C, SPI, mixed-signal PCB",
+  g:["pcb","fw"],v:[{n:"Energy monitor board",f:"models/energy-monitor.glb"}],m:["6 appliances","2 metrology ICs","230V isolated from 3.3V"],
+  b:["Connected two ATM90E32AS metrology ICs to an ESP32-S over a shared SPI bus, capturing microvolt-level AC data for power-anomaly detection.","Designed a mixed-signal PCB with split ground planes and a single-point tie for EMI control and signal integrity, isolating 230V AC from 3.3V logic."]},
+ {t:"BAJA 2026 LV System",k:"Team Stallions, E-BAJA",s:"Altium Designer, Embedded C, CAN, LTSpice, Ansys",
+  g:["pcb","can","fw"],v:[{n:"Front PCB",f:"models/baja-2026-front.glb"},{n:"Rear PCB",f:"models/baja-2026-rear.glb"}],
+  m:["2 PCBs: front and rear","80% shorter front-to-rear harness"],
+  b:["Evolved the low-voltage architecture into separate front and rear control modules that talk over CAN instead of point-to-point wiring.","Led the system, board and power design, taking the dual-PCB hardware from schematic specification through to production.","Laid out both boards in Altium with EMI-aware grounding, and wrote the Embedded C firmware for sensor acquisition, fault-flag logic and CAN messaging.","Checked the designs before fabrication with circuit, thermal, trace-width, signal-integrity and power-integrity analysis."]},
+ {t:"BAJA 2025 LV System",k:"Team Stallions, E-BAJA",s:"Altium Designer, Embedded C, CAN",
+  g:["pcb","fw"],v:[{n:"BAJA 2025 LV PCB",f:"models/baja-2025-lv.glb"}],m:[],
+  b:["Led the system, board and power design for the vehicle's low-voltage electronics.","Produced the production board layout in Altium with EMI-aware grounding.","Wrote the Embedded C firmware for sensor acquisition, fault-flag logic and CAN messaging."]},
+ {t:"Hardware for an Intelligent Ground Vehicle",k:"Team project, GUJCOST RoboFest 5.0, IGV category",s:"Custom PCBs, Raspberry Pi 5, ESP32, power distribution",
+  g:["pcb"],v:[{n:"Main board",f:"models/igv-main.glb"},{n:"Power distribution board",f:"models/igv-pdb.glb"}],
+  m:["2 custom PCBs","Raspberry Pi 5 + ESP32","8 x 5V and 4 x 3.3V outputs"],
+  b:["Designed the electronics for Team Stallions' entry in the Intelligent Ground Vehicle (IGV) category at GUJCOST RoboFest 5.0, split across two boards.","Main board: carries a Raspberry Pi 5 and an ESP32 on one PCB, with the Pi's LAN port kept at the board edge, a USB-A port, and a row of 2 to 4-pin connectors that bring the signals out to the rest of the vehicle.","Power distribution board: takes the battery input through a high-current connector and converts it for the vehicle's electronics, with a converter module, a regulator and two bulk capacitors, feeding eight 5V outputs and four 3.3V outputs plus a 6-pin terminal block."]},
+ {t:"Bare-Metal Drivers for STM32F407",k:"Self project",s:"Embedded C, ARM Cortex-M4, register-level programming",
+  g:["fw"],m:["GPIO","RCC","TIMER","Interrupts"],
+  b:["Wrote drivers from scratch for GPIO, RCC, timers and interrupt controllers, working directly at register level.","Configured system clocks through RCC and implemented timer-based interrupt service routines for precise task timing."]},
+ {t:"Vehicle CAN Network and BSPD Safety Device",k:"Team Stallions",s:"Embedded C, CAN, Formula Bharat, E-BAJA",
+  g:["can","fw"],m:["80% shorter front-to-rear harness","Formula Bharat 2024"],
+  b:["Replaced point-to-point wiring with a CAN architecture, improving cost and performance.","Designed the Brake System Plausibility Device (BSPD) for Formula Bharat 2024 and wrote the sensor, fault-flag and CAN firmware."]},
+ {t:"Smart Door Lock and Low-Power IoT Module",k:"Beast Designs internship",s:"ESP32, BLE, WiFi, schematic capture, power design",
+  g:["fw"],m:["3rd place, Innovest 2.0"],
+  b:["Built the hardware and ESP32 BLE/WiFi firmware for a smart lock with sensor interfacing and monitoring.","Did layout, schematic capture and power design for the low-power module, plus the supporting hardware specs."]}
+];
+const F=[["all","All"],["pcb","PCB design"],["fw","Firmware"],["can","CAN / protocols"],["ml","Embedded ML"]];
+const chips=document.getElementById('chips'),list=document.getElementById('projects');
+F.forEach(([id,l],i)=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',i==0);
+ b.onclick=()=>{chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  list.querySelectorAll('.proj').forEach(p=>p.classList.toggle('off',id!=='all'&&!p.dataset.g.split(' ').includes(id)))};chips.append(b)});
+P.forEach((p,i)=>{const d=document.createElement('article');d.className='proj panel';d.dataset.g=p.g.join(' ');d.dataset.open='false';
+ d.innerHTML=`<button class="head" aria-expanded="false" aria-controls="b${i}"><span><span class="kind">${p.k}</span><h3>${p.t}</h3><div class="stack">${p.s}</div></span><span class="plus"></span></button>
+ <div class="body" id="b${i}"><div>${p.m.length?`<div class="metrics" style="padding-top:4px">${p.m.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul>${p.v?`<div class="model"></div>`:''}</div></div>`;
+ const h=d.querySelector('.head');h.onclick=()=>{const o=d.dataset.open!=='true';d.dataset.open=o;h.setAttribute('aria-expanded',o);if(o&&p.v&&!d.dataset.mv){d.dataset.mv=1;customElements.whenDefined('model-viewer').then(()=>initModel(d.querySelector('.model'),p))}};list.append(d)});
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* 3D board viewers inside a project. v = boards: n name, f file, o orientation fix, h optional hotspots */
+function initModel(box,p){
+ const multi=p.v.length>1;box.classList.toggle('multi',multi);
+ box.innerHTML=`<div class="mhead"><h4>${multi?'3D models of these boards':'3D model of this board'}</h4><span>Drag to rotate, scroll or pinch to zoom, right-drag to pan.</span></div><div class="mgrid"></div>`;
+ p.v.forEach(m=>{
+  const vw=document.createElement('div');vw.className='vw';
+  vw.innerHTML=`<h5>${m.n}</h5><div class="stage"><model-viewer alt="Interactive 3D model: ${m.n}" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" shadow-intensity="1.2" shadow-softness="1" exposure="1.1" environment-image="neutral" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" camera-orbit="30deg 55deg auto" interaction-prompt="auto"></model-viewer><div class="msg" hidden></div><div class="bar"><button data-v="30deg 55deg auto">Angled</button><button data-v="0deg 0deg auto">Top</button><button data-v="0deg 180deg auto">Bottom</button><button data-v="90deg 90deg auto">Side</button><button class="spin" aria-pressed="true">Spin</button><button class="fs">Fullscreen</button></div></div>`;
+  box.querySelector('.mgrid').append(vw);
+  const q=s=>vw.querySelector(s),mv=q('model-viewer'),msg=q('.msg'),spin=q('.spin'),st=q('.stage'),fs=q('.fs');
+  (m.h||[]).forEach((h,k)=>{const e=document.createElement('button');e.className='hs';e.slot='hotspot-'+k;
+   e.dataset.position=h.p;e.dataset.normal=h.n;e.dataset.t=h.t;e.setAttribute('aria-label',h.t);mv.append(e)});
+  mv.addEventListener('load',()=>{msg.hidden=true});
+  mv.addEventListener('error',()=>{msg.hidden=false;
+   msg.innerHTML=`<div>Couldn't load <code>${mv.getAttribute('src')}</code>.<br>Check the file is in the <code>models</code> folder, and that the site is opened through a web server rather than by double-clicking index.html.</div>`});
+  vw.querySelectorAll('.bar [data-v]').forEach(b=>b.onclick=()=>{mv.autoRotate=false;spin.setAttribute('aria-pressed','false');mv.cameraOrbit=b.dataset.v});
+  spin.onclick=()=>{const on=!mv.autoRotate;mv.autoRotate=on;spin.setAttribute('aria-pressed',on)};
+  if(!st.requestFullscreen)fs.hidden=true;
+  fs.onclick=()=>document.fullscreenElement?document.exitFullscreen():st.requestFullscreen();
+  if(location.search.includes('dev')){
+   const dv=document.createElement('code');
+   dv.style.cssText='position:absolute;top:10px;left:10px;background:#000;color:#e3b84f;padding:6px 10px;border-radius:4px;font-size:.8rem;user-select:all';
+   dv.textContent='Shift+click the board to get hotspot coordinates';st.append(dv);
+   mv.addEventListener('click',e=>{if(!e.shiftKey)return;const r=mv.positionAndNormalFromPoint(e.clientX,e.clientY);
+    if(r)dv.textContent=`p:"${r.position}", n:"${r.normal}"`})}
+  mv.orientation=m.o||'0deg 0deg 0deg';mv.src=m.f});
+}
+
+/* PCB background */
+const cv=document.getElementById('pcb'),x=cv.getContext('2d'),G=44;
+let W,H,paths=[],pulses=[],mx=-999,my=-999,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+function build(){
+ const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0);
+ paths=[];const n=Math.round(W*H/22000);
+ for(let i=0;i<n;i++){let cx=Math.floor(Math.random()*W/G)*G,cy=Math.floor(Math.random()*H/G)*G,pts=[[cx,cy]],last=-1;
+  for(let s=0,k=3+Math.floor(Math.random()*4);s<k;s++){let d;do{d=Math.floor(Math.random()*8)}while(last>=0&&(D[d][0]==-D[last][0]&&D[d][1]==-D[last][1]));
+   last=d;const L=1+Math.floor(Math.random()*3);cx+=D[d][0]*L*G;cy+=D[d][1]*L*G;pts.push([cx,cy])}
+  let c=[0],t=0;for(let j=1;j<pts.length;j++){t+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);c.push(t)}
+  paths.push({pts,c,len:t})}
+ pulses=paths.filter((_,i)=>i%3==0).map(p=>({p,d:Math.random()*p.len,v:.6+Math.random()*1.2}));
+}
+function at(p,d){let j=1;while(j<p.c.length-1&&p.c[j]<d)j++;const a=p.pts[j-1],b=p.pts[j],f=(d-p.c[j-1])/(p.c[j]-p.c[j-1]||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function near(p){let m=1e9;for(const q of p.pts)m=Math.min(m,Math.hypot(q[0]-mx,q[1]-my));return m}
+function draw(){
+ x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+ for(const p of paths){const m=near(p),hot=Math.max(0,1-m/220);
+  x.strokeStyle=hot>0?`rgba(227,184,79,${.09+hot*.45})`:'rgba(63,165,138,.09)';x.lineWidth=1.6+hot*1.5;
+  x.beginPath();p.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+  for(const q of [p.pts[0],p.pts[p.pts.length-1]]){x.beginPath();x.arc(q[0],q[1],4+hot*3,0,7);x.strokeStyle=hot>0?`rgba(227,184,79,${.2+hot*.5})`:'rgba(63,165,138,.16)';x.lineWidth=1.5;x.stroke()}}
+ for(const u of pulses){if(!still)u.d+=u.v*(1+(near(u.p)<220?3:0));if(u.d>u.p.len+40)u.d=-40;
+  for(let i=0;i<7;i++){const dd=u.d-i*5;if(dd<0||dd>u.p.len)continue;const[a,b]=at(u.p,dd);x.fillStyle=`rgba(237,242,232,${.5-i*.07})`;x.beginPath();x.arc(a,b,3-i*.3,0,7);x.fill()}}
+ if(!still)requestAnimationFrame(draw)}
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(still)draw()});
+addEventListener('resize',()=>{build();if(still)draw()});
+build();draw();
+</script>
+</body>
+</html>
